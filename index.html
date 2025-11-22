@@ -1,0 +1,3334 @@
+<!DOCTYPE html>
+<html data-lang="en" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>De Anza JSA | Japanese Student Association</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+/* --- Officers / Members 用の新しいパーツ --- */
+
+/* 3列グリッドは既存の .card-grid をそのまま利用 */
+
+/* カード左側のグラデーションのイニシャル部分 */
+.avatar-chip {
+  width: 46px;
+  height: 46px;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #b91c1c, #f97316);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* officer 用グリッド（今は .card-grid をそのまま使っているので、見やすさのためのエイリアス） */
+.officer-grid {
+  margin-bottom: 2rem;
+}
+
+/* Advisor の1枚大きいカード */
+.advisor-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #9ca3af;
+  margin-bottom: 0.35rem;
+}
+
+.advisor-card {
+  background: #fff;
+  border-radius: 1.1rem;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.4rem;
+}
+
+/* メンバー一覧を開くボタン部分 */
+.members-toggle {
+  background: linear-gradient(135deg, #fef3c7, #fee2e2);
+  border-radius: 1.1rem;
+  padding: 0.9rem 1.1rem;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  margin-bottom: 0.6rem;
+}
+
+.members-toggle-text-main {
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+.members-toggle-text-sub {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.members-toggle-icon {
+  font-size: 1.1rem;
+  transition: transform 0.18s ease-out;
+}
+
+.members-toggle.open .members-toggle-icon {
+  transform: rotate(180deg);
+}
+
+/* メンバー一覧本体 */
+.members-panel {
+  display: none;
+  margin-top: 0.7rem;
+}
+
+.members-panel.open {
+  display: block;
+}
+
+.members-panel-header {
+  font-size: 0.82rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #9ca3af;
+  margin-bottom: 0.4rem;
+}
+
+.members-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+/* スマホではメンバーカードを2→1列に */
+@media (max-width: 900px) {
+  .members-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .members-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* メールコピー用 */
+.copy-email {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: #1d4ed8;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.copy-email.copied {
+  color: #16a34a;
+}　　　
+
+    :root {
+      --bg-body: #f5f3f0;
+      --bg-dark: #020617;
+      --accent: #c0392b;
+      --accent-soft: #fef3c7;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --radius-lg: 1.5rem;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter",
+        "Noto Sans JP", sans-serif;
+      background: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.7;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* ---------- Header / Nav ---------- */
+
+    header {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 100;
+      background: rgba(245, 243, 240, 0.97);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    .nav-bar {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .nav-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 27, 27, 0.15);
+      background: #fff;
+    }
+
+    .nav-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .nav-title span {
+      color: var(--accent);
+    }
+
+    .nav-menu ul {
+      display: flex;
+      list-style: none;
+      gap: 1.4rem;
+      font-size: 0.9rem;
+    }
+
+    .nav-menu a {
+      position: relative;
+      padding-bottom: 0.15rem;
+    }
+
+    .nav-menu a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      transition: width 0.18s ease-out;
+    }
+
+    .nav-menu a:hover::after {
+      width: 100%;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+    }
+
+    .lang-toggle {
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.18);
+      padding: 0.25rem 0.75rem;
+      background: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .lang-pill {
+      padding: 0.08rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      opacity: 0.4;
+    }
+
+    .lang-pill.active {
+      background: var(--accent);
+      color: #fff;
+      opacity: 1;
+    }
+
+    .nav-toggle {
+      display: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.15);
+      background: #fff;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .nav-toggle span {
+      display: block;
+      width: 16px;
+      height: 2px;
+      background: #111827;
+      border-radius: 999px;
+      transition: transform 0.2s ease-out, opacity 0.2s ease-out;
+    }
+
+    .nav-toggle span + span {
+      margin-top: 3px;
+    }
+
+    .nav-toggle.active span:nth-child(1) {
+      transform: translateY(5px) rotate(45deg);
+    }
+
+    .nav-toggle.active span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .nav-toggle.active span:nth-child(3) {
+      transform: translateY(-5px) rotate(-45deg);
+    }
+
+    main {
+      padding-top: 80px;
+    }
+
+    section {
+      padding: 3rem 0 2.5rem;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #9b1c1c;
+    }
+
+    .section-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+
+    .section-sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* ---------- Lang visibility ---------- */
+
+    .lang-en,
+    .lang-ja {
+      transition: opacity 0.2s ease-out;
+    }
+
+    html[data-lang="en"] .lang-en {
+      display: block;
+      opacity: 1;
+    }
+
+    html[data-lang="en"] .lang-ja {
+      display: none;
+      opacity: 0;
+    }
+
+    html[data-lang="ja"] .lang-en {
+      display: none;
+      opacity: 0;
+    }
+
+    html[data-lang="ja"] .lang-ja {
+      display: block;
+      opacity: 1;
+    }
+
+    /* ---------- Hero ---------- */
+
+    .hero {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #111827, #020617 55%, #000 100%);
+      color: #f9fafb;
+      display: flex;
+      align-items: center;
+    }
+
+    .hero-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2.6rem;
+      padding: 3.8rem 0 3.4rem;
+    }
+
+    .hero-visual {
+      text-align: center;
+    }
+
+    .hero-3d {
+      display: flex;
+      justify-content: center;
+      perspective: 2000px;
+    }
+
+    .hero-3d-card {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      padding: 24px;
+      border-radius: 42px;
+      background: radial-gradient(circle at 0% 0%, #f97316, #b91c1c 52%, #020617 100%);
+      box-shadow:
+        0 38px 110px rgba(0, 0, 0, 0.95),
+        0 0 0 1px rgba(248, 250, 252, 0.06);
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease-out, opacity 0.25s ease-out;
+    }
+
+    .hero-3d-inner {
+      border-radius: 32px;
+      padding: 50px;
+      background: radial-gradient(circle at 30% 0%, #fefce8, #fef2f2 55%, #fee2e2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateZ(80px);
+    }
+
+    .hero-3d-inner img {
+      width: 82%;
+      max-width: 330px;
+    }
+
+    .hero-3d-glow {
+      position: absolute;
+      inset: auto 18% -30px 18%;
+      height: 46px;
+      filter: blur(20px);
+      background: radial-gradient(circle, rgba(248, 250, 252, 0.6), transparent 70%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .hero-main-title {
+      margin-top: 1.3rem;
+      font-size: 1.4rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #e5e7eb;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+    }
+
+    .hero-main-title span {
+      display: inline-block;
+    }
+
+    .hero-copy {
+      max-width: 720px;
+      text-align: left;
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+    }
+
+    .hero-copy-inner {
+      text-align: left;
+    }
+
+    .hero-tag {
+      font-size: 0.8rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #9ca3af;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero-copy h1 {
+      font-size: 2.5rem;
+      line-height: 1.1;
+      margin-bottom: 1.2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-copy p {
+      font-size: 0.96rem;
+      color: #e5e7eb;
+      margin-bottom: 1.2rem; /* 少し短くしたので margin も少し詰める */
+      max-width: 34rem;
+    }
+
+    .hero-note {
+      font-size: 0.85rem;
+      color: #9ca3af;
+      margin-top: 0.6rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem 1.5rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      background: transparent;
+      transition: transform 0.18s ease-out, box-shadow 0.18s ease-out,
+        background 0.18s ease-out, color 0.18s ease-out, border-color 0.18s;
+    }
+
+    .btn-primary {
+      background: #f9fafb;
+      color: #0f172a;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .btn-ghost {
+      border-color: rgba(249, 250, 251, 0.25);
+      color: #f9fafb;
+      background: rgba(15, 23, 42, 0.4);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(15, 23, 42, 0.7);
+    }
+
+    /* ---------- Gallery (bigger) ---------- */
+
+    .gallery {
+      padding: 1.5rem 0 2.5rem;
+      background: #fdfaf5;
+    }
+
+    .gallery-inner {
+      overflow: hidden;
+      border-radius: 1.6rem;
+      border: 1px solid rgba(148, 27, 27, 0.08);
+      background: #fff;
+      box-shadow: 0 20px 48px rgba(15, 23, 42, 0.12);
+      padding: 0.9rem 0 1.1rem;
+    }
+
+    .gallery-strip {
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .gallery-track {
+      display: flex;
+      gap: 1.4rem;
+      animation: gallery-scroll 38s linear infinite;
+      padding: 0 1.2rem;
+    }
+
+    .gallery-item {
+      flex: 0 0 auto;
+      width: 720px; /* もっと大きく */
+      border-radius: 1.6rem;
+      overflow: hidden;
+      background: #e5e7eb;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 420px; /* 高さもアップ */
+      object-fit: cover;
+    }
+
+    @keyframes gallery-scroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    .gallery-caption {
+      padding: 0.7rem 1.8rem 0.3rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    /* ---------- About ---------- */
+
+    .two-column {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 2.2rem;
+      align-items: flex-start;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .bullet-list {
+      margin-left: 1.1rem;
+      font-size: 0.93rem;
+    }
+
+    .bullet-list li {
+      margin-bottom: 0.35rem;
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .pill {
+      font-size: 0.8rem;
+      padding: 0.3rem 0.95rem;
+      border-radius: 999px;
+      background: #fef2f2;
+      color: #9b1c1c;
+    }
+
+    /* ---------- Officers / Members / Advisor ---------- */
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 1.1rem;
+      padding: 1rem 1.1rem;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+    }
+
+    .officer-header {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .officer-photo {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      object-fit: cover;
+      background: #e5e7eb;
+    }
+
+    .card h4 {
+      font-size: 0.98rem;
+      margin-bottom: 0.05rem;
+    }
+
+    .role {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .meta-line {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .card p {
+      font-size: 0.85rem;
+      color: #4b5563;
+    }
+
+    .members-box {
+      background: #fff;
+      border-radius: 1.1rem;
+      padding: 1.1rem 1.2rem;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+      margin-top: 0.8rem;
+    }
+
+    .member-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.6rem;
+    }
+
+    .member-pill {
+      padding: 0.22rem 0.75rem;
+      border-radius: 999px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .advisor-box {
+      margin-top: 1.2rem;
+      border-left: 3px solid rgba(148, 27, 27, 0.35);
+      padding-left: 1rem;
+    }
+
+    .person-name-btn {
+      border: none;
+      background: none;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .person-name-btn:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* ---------- Events ---------- */
+
+    .event-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .event {
+      background: #fff;
+      border-radius: 1rem;
+      padding: 0.9rem 1rem;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .event-date {
+      font-size: 0.8rem;
+      color: #9b1c1c;
+      margin-bottom: 0.15rem;
+    }
+
+    .event-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin-bottom: 0.1rem;
+    }
+
+    .event-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: #ecfdf3;
+      color: #166534;
+      margin-left: 0.4rem;
+    }
+
+    .divider {
+      height: 1px;
+      background-image: linear-gradient(
+        to right,
+        transparent,
+        rgba(148, 27, 27, 0.5),
+        transparent
+      );
+      margin: 1.6rem 0 1.1rem;
+    }
+
+    /* ---------- Calendar (multi-month) ---------- */
+
+    .calendar-box {
+      margin-top: 2rem;
+      background: #fff;
+      border-radius: 1.2rem;
+      padding: 1.4rem 1.5rem;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.9rem;
+    }
+
+    .calendar-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .calendar-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .calendar-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.7rem;
+      margin-top: 0.1rem;
+    }
+
+    .calendar-tab {
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      padding: 0.25rem 0.8rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .calendar-tab-active {
+      border-color: #b91c1c;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .calendar-month {
+      display: none;
+      margin-top: 0.4rem;
+    }
+
+    .calendar-month-active {
+      display: block;
+    }
+
+    .calendar-month-label {
+      font-size: 0.86rem;
+      color: #6b7280;
+      margin-bottom: 0.1rem;
+    }
+
+    .calendar-grid {
+      margin-top: 0.3rem;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.35rem;
+      font-size: 0.78rem;
+    }
+
+    .calendar-day-header {
+      text-align: center;
+      font-weight: 600;
+      color: #6b7280;
+    }
+
+    .calendar-day {
+      min-height: 70px;
+      border-radius: 0.7rem;
+      padding: 0.25rem 0.35rem;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+    }
+
+    .calendar-date {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #6b7280;
+    }
+
+    .calendar-empty {
+      background: transparent;
+      border: none;
+    }
+
+    .calendar-event {
+      margin-top: 0.2rem;
+      border: none;
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: 0.6rem;
+      padding: 0.12rem 0.35rem;
+      font-size: 0.7rem;
+      text-align: left;
+      cursor: pointer;
+      display: block;
+      width: 100%;
+    }
+
+    .calendar-event:hover {
+      background: #fecaca;
+    }
+
+    /* 今日の日付をハイライト */
+    .calendar-day-today {
+      border-color: #1d4ed8;
+      box-shadow: 0 0 0 1px #1d4ed8;
+      background: #eff6ff;
+    }
+
+    .calendar-note {
+      margin-top: 0.7rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* ---------- Join ---------- */
+
+    .join-box {
+      background: linear-gradient(135deg, #fef3c7, #fee2e2);
+      border-radius: 1.3rem;
+      padding: 1.6rem 1.7rem;
+      box-shadow: 0 14px 36px rgba(190, 24, 93, 0.22);
+    }
+
+    .join-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 1.6rem;
+      margin-top: 1rem;
+    }
+
+    /* ---------- FAQ ---------- */
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.1rem;
+    }
+
+    .faq-item {
+      background: #fff;
+      border-radius: 0.9rem;
+      padding: 0.95rem 1rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .faq-q {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .faq-a {
+      font-size: 0.85rem;
+      color: #4b5563;
+    }
+
+    /* ---------- Contact ---------- */
+
+    .contact-box {
+      background: #fff;
+      border-radius: 1.2rem;
+      padding: 1.3rem 1.4rem;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.06);
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 1.6rem;
+    }
+
+    .contact-list dt {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.1rem;
+    }
+
+    .contact-list dd {
+      margin: 0 0 0.5rem 0;
+      font-size: 0.9rem;
+    }
+
+    .contact-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+
+    .contact-aside {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border-left: 1px dashed #e5e7eb;
+      padding-left: 1.1rem;
+    }
+
+    footer {
+      padding: 2rem 0 2.5rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    footer span {
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 0.35rem;
+      font-size: 0.7rem;
+    }
+
+    /* ---------- Person Detail Modal (縦長写真) ---------- */
+
+    .person-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 1.2rem;
+    }
+
+    .person-modal-backdrop.open {
+      display: flex;
+    }
+
+    .person-modal {
+      background: #fefefe;
+      max-width: 880px;
+      width: 100%;
+      max-height: 90vh;
+      border-radius: 1.6rem;
+      padding: 1.6rem 1.8rem;
+      box-shadow: 0 30px 80px rgba(15, 23, 42, 0.7);
+      position: relative;
+      overflow-y: auto;
+    }
+
+    .person-modal-close {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      border: none;
+      background: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: #6b7280;
+    }
+
+    .person-modal-main {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr);
+      gap: 1.8rem;
+      align-items: flex-start;
+    }
+
+    .person-modal-photo-wrap {
+      border-radius: 1.2rem;
+      overflow: hidden;
+      background: #e5e7eb;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.25);
+      max-width: 260px; /* 縦長っぽく見えるように少し細め */
+    }
+
+    .person-modal-photo-wrap img {
+      width: 100%;
+      height: 420px; /* 縦長っぽく */
+      object-fit: cover;
+    }
+
+    .person-modal h3 {
+      font-size: 1.4rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .modal-role {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .modal-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6rem 1.3rem;
+      font-size: 0.86rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .modal-meta-label {
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #6b7280;
+      margin-bottom: 0.05rem;
+    }
+
+    .modal-meta-value {
+      font-size: 0.9rem;
+    }
+
+    .person-modal p {
+      font-size: 0.9rem;
+      color: #374151;
+      margin-top: 0.4rem;
+    }
+
+    /* ---------- Event Detail Modal ---------- */
+
+    .event-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 210;
+      padding: 1.2rem;
+    }
+
+    .event-modal-backdrop.open {
+      display: flex;
+    }
+
+    .event-modal {
+      background: #fefefe;
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      border-radius: 1.4rem;
+      padding: 1.6rem 1.8rem 1.5rem;
+      box-shadow: 0 30px 80px rgba(15, 23, 42, 0.7);
+      position: relative;
+      overflow-y: auto;
+    }
+
+    .event-modal-close {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      border: none;
+      background: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: #6b7280;
+    }
+
+    .event-modal-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .event-modal-date {
+      font-size: 0.9rem;
+      color: #9b1c1c;
+      margin-bottom: 0.4rem;
+    }
+
+    .event-modal-meta {
+      font-size: 0.86rem;
+      color: #4b5563;
+      margin-bottom: 0.2rem;
+    }
+
+    .event-modal-body {
+      margin-top: 0.7rem;
+      font-size: 0.9rem;
+      color: #374151;
+    }
+
+    .event-modal-actions {
+      margin-top: 1.1rem;
+    }
+
+    .event-modal-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.55rem 1.4rem;
+      border-radius: 999px;
+      border: none;
+      background: #111827;
+      color: #f9fafb;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .event-modal-link:hover {
+      background: #020617;
+    }
+
+    /* ---------- Responsive ---------- */
+
+    @media (max-width: 900px) {
+      .nav-menu {
+        position: absolute;
+        inset: 72px 0 auto 0;
+        background: rgba(245, 243, 240, 0.98);
+        border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+        display: none;
+      }
+
+      .nav-menu.open {
+        display: block;
+      }
+
+      .nav-menu ul {
+        flex-direction: column;
+        padding: 0.75rem 1.5rem 1rem;
+      }
+
+      .nav-toggle {
+        display: inline-flex;
+      }
+
+      .hero-inner {
+        padding: 3rem 0 2.6rem;
+      }
+
+      .hero-copy h1 {
+        font-size: 2.1rem;
+      }
+
+      .two-column {
+        grid-template-columns: 1fr;
+      }
+
+      .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .event-list {
+        grid-template-columns: 1fr;
+      }
+
+      .join-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .contact-box {
+        grid-template-columns: 1fr;
+      }
+
+      .gallery-item {
+        width: 460px;
+      }
+
+      .gallery-item img {
+        height: 300px;
+      }
+
+      .person-modal-main {
+        grid-template-columns: 1fr;
+      }
+
+      .person-modal-photo-wrap {
+        max-width: 100%;
+      }
+
+      .person-modal-photo-wrap img {
+        height: 360px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+
+      body {
+        font-size: 15px;
+      }
+
+      .hero-main-title {
+        font-size: 1.1rem;
+        letter-spacing: 0.22em;
+      }
+
+      .gallery-caption {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .person-modal {
+        padding: 1.3rem 1.2rem 1.4rem;
+      }
+
+      .event-modal {
+        padding: 1.3rem 1.2rem 1.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="nav-bar">
+        <div class="nav-left">
+          <div class="nav-logo">
+            <img src="jsa-logo.png" alt="JSA logo" />
+          </div>
+          <div class="nav-title"><span>JSA</span> De Anza College</div>
+        </div>
+
+        <nav class="nav-menu" id="nav-menu">
+          <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#officers">Officers</a></li>
+            <li><a href="#events">Events</a></li>
+            <li><a href="#join">Join</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-right">
+          <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation">
+            <span></span><span></span><span></span>
+          </button>
+
+          <button class="lang-toggle" id="lang-toggle" type="button">
+            <span class="lang-pill lang-pill-en active" id="pill-en">EN</span>
+            <span class="lang-pill lang-pill-ja" id="pill-ja">日本語</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="home">
+      <div class="container hero-inner">
+        <div class="hero-visual">
+          <div class="hero-3d">
+            <div class="hero-3d-card" id="hero-card">
+              <div class="hero-3d-inner">
+                <img src="jsa-logo.png" alt="JSA logo main visual" />
+              </div>
+              <div class="hero-3d-glow"></div>
+            </div>
+          </div>
+          <h1 class="hero-main-title" id="hero-main-title">
+            <span class="lang-en">JAPANESE STUDENT ASSOCIATION</span>
+            <span class="lang-ja">JAPANESE STUDENT ASSOCIATION</span>
+          </h1>
+        </div>
+
+        <div class="hero-copy" id="hero-copy">
+          <div class="hero-copy-inner">
+            <div class="hero-tag lang-en">Japanese Student Association</div>
+            <div class="hero-tag lang-ja">Japanese Student Association</div>
+
+            <h1 class="lang-en">
+              Connecting De Anza<br />with Japanese culture.
+            </h1>
+            <h1 class="lang-ja">
+              デ・アンザと日本文化を<br />つなぐコミュニティ。
+            </h1>
+
+            <p class="lang-en">
+              The Japanese Student Association at De Anza College is a student-run
+              club for anyone who likes, is curious about, or wants to talk about Japan.
+            </p>
+            <p class="lang-ja">
+              De Anza College の Japanese Student Association（JSA）は、
+              日本が好き・興味がある学生が集まる学生クラブです。
+            </p>
+
+            <div class="btn-row">
+              <a href="#join" class="btn btn-primary">
+                <span class="lang-en">Join JSA</span>
+                <span class="lang-ja">JSAに参加する</span>
+              </a>
+              <a href="#events" class="btn btn-ghost">
+                <span class="lang-en">View upcoming events</span>
+                <span class="lang-ja">これからのイベントを見る</span>
+              </a>
+            </div>
+
+            <p class="hero-note lang-en">
+              Open to everyone — Japanese speakers, learners, and complete beginners.
+            </p>
+            <p class="hero-note lang-ja">
+              日本人・日本語学習者・初心者、どなたでも歓迎です。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gallery -->
+    <section class="gallery">
+      <div class="container">
+        <div class="gallery-inner">
+          <div class="gallery-strip">
+            <div class="gallery-track">
+              <!-- 5枚 × 2セット -->
+              <div class="gallery-item"><img src="gallery-1.jpg" alt="JSA event photo 1" /></div>
+              <div class="gallery-item"><img src="gallery-2.jpg" alt="JSA event photo 2" /></div>
+              <div class="gallery-item"><img src="gallery-3.jpg" alt="JSA event photo 3" /></div>
+              <div class="gallery-item"><img src="gallery-4.jpg" alt="JSA event photo 4" /></div>
+              <div class="gallery-item"><img src="gallery-5.jpg" alt="JSA event photo 5" /></div>
+
+              <div class="gallery-item"><img src="gallery-1.jpg" alt="" /></div>
+              <div class="gallery-item"><img src="gallery-2.jpg" alt="" /></div>
+              <div class="gallery-item"><img src="gallery-3.jpg" alt="" /></div>
+              <div class="gallery-item"><img src="gallery-4.jpg" alt="" /></div>
+              <div class="gallery-item"><img src="gallery-5.jpg" alt="" /></div>
+            </div>
+          </div>
+          <div class="gallery-caption">
+            <span class="lang-en">Scenes from JSA events and sample photos.</span>
+            <span class="lang-ja">JSA のイベントやサンプル写真のスライドです。</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="tag">About</div>
+            <div class="section-title lang-en">What is JSA?</div>
+            <div class="section-title lang-ja">JSA とは？</div>
+          </div>
+          <p class="section-sub lang-en">
+            A student-led club that connects Japanese and international students
+            with the wider De Anza community.
+          </p>
+          <p class="section-sub lang-ja">
+            日本人留学生・現地学生・日本に興味のある人たちをつなぐ学生クラブです。
+          </p>
+        </div>
+
+        <div class="two-column">
+          <div>
+            <h3 class="lang-en">Our mission</h3>
+            <h3 class="lang-ja">ミッション</h3>
+
+            <p class="lang-en">
+              We create a relaxed place on campus where students can meet friends
+              and enjoy Japanese culture beyond the classroom.
+            </p>
+            <p class="lang-ja">
+              授業以外でも友達ができて、日本文化を一緒に楽しめる「居場所」をつくることを目指しています。
+            </p>
+
+            <ul class="bullet-list lang-en">
+              <li>Seasonal culture events (welcome party, matsuri, year-end, etc.)</li>
+              <li>Language exchange sessions in English and Japanese</li>
+              <li>Collaborations with other clubs and campuses</li>
+              <li>Sharing tips about study abroad, transfer, and student life</li>
+            </ul>
+            <ul class="bullet-list lang-ja">
+              <li>季節ごとの文化イベント（新歓・お祭り・年末イベント など）</li>
+              <li>英語・日本語での Language Exchange セッション</li>
+              <li>他クラブ・他キャンパスとのコラボ企画</li>
+              <li>留学・編入・学生生活に関する情報シェア</li>
+            </ul>
+
+            <div class="pill-list">
+              <span class="pill">Culture</span>
+              <span class="pill">Language</span>
+              <span class="pill">Community</span>
+              <span class="pill">Friendship</span>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="lang-en">What we do</h3>
+            <h3 class="lang-ja">活動内容</h3>
+
+            <p class="lang-en">
+              We host casual events where people can talk, play, and study together.
+            </p>
+            <p class="lang-ja">
+              気軽に話したり、遊んだり、一緒に勉強できるイベントを中心に活動しています。
+            </p>
+
+            <ul class="bullet-list lang-en">
+              <li>Welcome events at the beginning of each quarter</li>
+              <li>Game nights, movie nights, and casual hangouts</li>
+              <li>Study sessions before midterms and finals</li>
+              <li>Joint events with other cultural and language clubs</li>
+            </ul>
+            <ul class="bullet-list lang-ja">
+              <li>各クォーターの最初に行うウェルカムイベント</li>
+              <li>ゲームナイト・映画鑑賞会・カジュアルな交流会</li>
+              <li>期末前の勉強会や Study Jam</li>
+              <li>他のカルチャークラブ・言語クラブとの合同イベント</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Officers & Members -->
+   <section id="officers">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="tag">Officers &amp; Members</div>
+        <div class="section-title lang-en">Meet the team behind JSA</div>
+        <div class="section-title lang-ja">JSA を支えるメンバー</div>
+      </div>
+      <p class="section-sub lang-en">
+        Tap any name to open their full profile. Officers, advisor, and members work together to run JSA.
+      </p>
+      <p class="section-sub lang-ja">
+        名前をタップするとプロフィールが開きます。オフィサー・アドバイザー・メンバーが一緒に JSA を運営しています。
+      </p>
+    </div>
+
+    <!-- OFFICERS -->
+    <div class="officer-grid card-grid">
+      <!-- Eita -->
+      <div class="card">
+        <div class="officer-header">
+          <div class="avatar-chip">EY</div>
+          <div>
+            <h4>
+              <button
+                class="person-name-btn person-link"
+                data-name="Eita Yamamoto"
+                data-role-en="President"
+                data-role-ja="会長"
+                data-year="Sophomore"
+                data-major="Business Administration"
+                data-from="Japan (Tokyo)"
+                data-comment-en="Eita wants JSA to be a relaxed space where people can feel at home."
+                data-comment-ja="JSA を、気軽に来て落ち着ける場所にしていきたいと考えています。"
+                data-photo="officer-eita.jpg"
+              >
+                Eita Yamamoto
+              </button>
+            </h4>
+            <div class="role lang-en">President</div>
+            <div class="role lang-ja">会長</div>
+          </div>
+        </div>
+        <div class="meta-line">
+          Sophomore · Business Administration
+        </div>
+        <p class="lang-en">
+          I want JSA to feel like a small home on campus.
+        </p>
+        <p class="lang-ja">
+          キャンパスの中の「小さな居場所」にしていきたいです。
+        </p>
+      </div>
+
+      <!-- Takemasa -->
+      <div class="card">
+        <div class="officer-header">
+          <div class="avatar-chip">TO</div>
+          <div>
+            <h4>
+              <button
+                class="person-name-btn person-link"
+                data-name="Takemasa Okawa"
+                data-role-en="Vice President"
+                data-role-ja="副会長"
+                data-year="Sophomore"
+                data-major="Economics / Political Economy"
+                data-from="Japan (Miyazaki)"
+                data-comment-en="Takemasa enjoys connecting different communities through JSA events."
+                data-comment-ja="JSA のイベントを通して、いろいろなコミュニティをつなぐことが好きです。"
+                data-photo="officer-takemasa.jpg"
+              >
+                Takemasa Okawa
+              </button>
+            </h4>
+            <div class="role lang-en">Vice President</div>
+            <div class="role lang-ja">副会長</div>
+          </div>
+        </div>
+        <div class="meta-line">
+          Sophomore · Economics / Political Economy
+        </div>
+        <p class="lang-en">
+          I like building bridges between people and ideas.
+        </p>
+        <p class="lang-ja">
+          人とアイデアの橋渡しをするのが好きです。
+        </p>
+      </div>
+
+      <!-- Aona -->
+      <div class="card">
+        <div class="officer-header">
+          <div class="avatar-chip">AT</div>
+          <div>
+            <h4>
+              <button
+                class="person-name-btn person-link"
+                data-name="Aona Takano"
+                data-role-en="Social Officer"
+                data-role-ja="ソーシャル担当"
+                data-year="Freshman"
+                data-major="Communication Studies"
+                data-from="Japan (Osaka)"
+                data-comment-en="Aona focuses on creating a warm, easy-to-join atmosphere."
+                data-comment-ja="初めて来た人でも参加しやすい、あたたかい雰囲気づくりを心がけています。"
+                data-photo="officer-aona.jpg"
+              >
+                Aona Takano
+              </button>
+            </h4>
+            <div class="role lang-en">Social Officer</div>
+            <div class="role lang-ja">ソーシャル担当</div>
+          </div>
+        </div>
+        <div class="meta-line">
+          Freshman · Communication Studies
+        </div>
+        <p class="lang-en">
+          I want everyone to feel comfortable joining conversations.
+        </p>
+        <p class="lang-ja">
+          誰でも話しかけやすい空気をつくっていきたいです。
+        </p>
+      </div>
+
+      <!-- Nana -->
+      <div class="card">
+        <div class="officer-header">
+          <div class="avatar-chip">NI</div>
+          <div>
+            <h4>
+              <button
+                class="person-name-btn person-link"
+                data-name="Nana Isegami"
+                data-role-en="Finance Officer"
+                data-role-ja="会計担当"
+                data-year="Sophomore"
+                data-major="Accounting"
+                data-from="Japan (Kanagawa)"
+                data-comment-en="Nana supports JSA by managing the budget carefully."
+                data-comment-ja="JSA のイベントが続けられるよう、予算管理を担当しています。"
+                data-photo="officer-nana.jpg"
+              >
+                Nana Isegami
+              </button>
+            </h4>
+            <div class="role lang-en">Finance</div>
+            <div class="role lang-ja">会計</div>
+          </div>
+        </div>
+        <div class="meta-line">
+          Sophomore · Accounting
+        </div>
+        <p class="lang-en">
+          I take care of the budget so we can keep doing fun events.
+        </p>
+        <p class="lang-ja">
+          楽しいイベントを続けられるように、会計を担当しています。
+        </p>
+      </div>
+
+      <!-- Riwa -->
+      <div class="card">
+        <div class="officer-header">
+          <div class="avatar-chip">RW</div>
+          <div>
+            <h4>
+              <button
+                class="person-name-btn person-link"
+                data-name="Riwa Watanabe"
+                data-role-en="Event Coordinator"
+                data-role-ja="イベントコーディネーター"
+                data-year="Freshman"
+                data-major="Film &amp; TV Production"
+                data-from="Japan (Tokyo)"
+                data-comment-en="Riwa enjoys designing events that feel like a small festival."
+                data-comment-ja="小さなお祭りのようなワクワクするイベントづくりが好きです。"
+                data-photo="officer-riwa.jpg"
+              >
+                Riwa Watanabe
+              </button>
+            </h4>
+            <div class="role lang-en">Event Coordinator</div>
+            <div class="role lang-ja">イベントコーディネーター</div>
+          </div>
+        </div>
+        <div class="meta-line">
+          Freshman · Film &amp; TV Production
+        </div>
+        <p class="lang-en">
+          I like paying attention to the details that make events fun.
+        </p>
+        <p class="lang-ja">
+          イベントが楽しくなるように、細かいところまでこだわっています。
+        </p>
+      </div>
+
+      <!-- Alex -->
+      <div class="card">
+        <div class="officer-header">
+          <div class="avatar-chip">AS</div>
+          <div>
+            <h4>
+              <button
+                class="person-name-btn person-link"
+                data-name="Alex Soyama"
+                data-role-en="Event Officer"
+                data-role-ja="イベント担当"
+                data-year="Sophomore"
+                data-major="Computer Science"
+                data-from="U.S. / Japan"
+                data-comment-en="Alex likes mixing tech and culture to support events."
+                data-comment-ja="テクノロジーと文化を組み合わせて、イベント運営をサポートしています。"
+                data-photo="officer-alex.jpg"
+              >
+                Alex Soyama
+              </button>
+            </h4>
+            <div class="role lang-en">Event</div>
+            <div class="role lang-ja">イベント</div>
+          </div>
+        </div>
+        <div class="meta-line">
+          Sophomore · Computer Science
+        </div>
+        <p class="lang-en">
+          I help with designs and smooth event flow.
+        </p>
+        <p class="lang-ja">
+          デザインや当日の流れをサポートしています。
+        </p>
+      </div>
+
+      <!-- Momoka -->
+      <div class="card">
+        <div class="officer-header">
+          <div class="avatar-chip">M</div>
+          <div>
+            <h4>
+              <button
+                class="person-name-btn person-link"
+                data-name="Momoka"
+                data-role-en="Secretary"
+                data-role-ja="書記"
+                data-year="Freshman"
+                data-major="Psychology &amp; Liberal Arts"
+                data-from="Japan"
+                data-comment-en="Momoka keeps information organized for the team."
+                data-comment-ja="みんなが分かりやすいように、情報をまとめる役割をしています。"
+                data-photo="officer-momoka.jpg"
+              >
+                Momoka
+              </button>
+            </h4>
+            <div class="role lang-en">Secretary</div>
+            <div class="role lang-ja">書記</div>
+          </div>
+        </div>
+        <div class="meta-line">
+          Freshman · Psychology &amp; Liberal Arts
+        </div>
+        <p class="lang-en">
+          I organize club information and communication.
+        </p>
+        <p class="lang-ja">
+          クラブ内の情報や連絡を分かりやすく整理しています。
+        </p>
+      </div>
+    </div>
+
+    <!-- ADVISOR -->
+    <div class="advisor-label">ADVISOR</div>
+    <div class="advisor-card">
+      <div class="avatar-chip">KS</div>
+      <div>
+        <h4>
+          <button
+            class="person-name-btn person-link"
+            data-name="Kanako Suda"
+            data-role-en="Faculty Advisor · LSC"
+            data-role-ja="アドバイザー（LSC）"
+            data-year="Staff"
+            data-major="Learning Support / Education"
+            data-from="Japan"
+            data-comment-en="Kanako supports JSA as our advisor at the Learning Support Center (LSC)."
+            data-comment-ja="LSC からアドバイザーとして JSA をサポートしてくださっています。"
+            data-photo="advisor-kanako.jpg"
+          >
+            Kanako Suda
+          </button>
+        </h4>
+        <div class="role lang-en">Faculty Advisor · LSC</div>
+        <div class="role lang-ja">アドバイザー · LSC</div>
+      </div>
+    </div>
+
+    <!-- メンバー一覧を開くボタン -->
+    <div class="members-toggle" id="members-toggle">
+      <div>
+        <div class="members-toggle-text-main">
+          <span class="lang-en" id="members-toggle-label-en">View full member list</span>
+          <span class="lang-ja" id="members-toggle-label-ja">メンバー一覧はこちら</span>
+        </div>
+        <div class="members-toggle-text-sub">
+          <span class="lang-en">Tap to show all 13 members below officers &amp; advisor.</span>
+          <span class="lang-ja">タップすると、オフィサー・アドバイザーの下に 13人のメンバー一覧が表示されます。</span>
+        </div>
+      </div>
+      <div class="members-toggle-icon">⌄</div>
+    </div>
+
+    <!-- MEMBERS (折りたたみ) -->
+    <div class="members-panel" id="members-panel">
+      <div class="members-panel-header">
+        MEMBERS (13)
+      </div>
+
+      <div class="members-grid">
+        <!-- ここからメンバーカード。内容は必要に応じて編集OK -->
+
+        <div class="card">
+          <div class="officer-header">
+            <div class="avatar-chip">IS</div>
+            <div>
+              <h4>
+                <button
+                  class="person-name-btn person-link"
+                  data-name="Ikkei Sato"
+                  data-role-en="Member"
+                  data-role-ja="メンバー"
+                  data-year="Freshman"
+                  data-major="Undeclared"
+                  data-from="Japan"
+                  data-comment-en=""
+                  data-comment-ja=""
+                  data-photo="member-ikkei.jpg"
+                >
+                  Ikkei Sato
+                </button>
+              </h4>
+              <div class="role">Member</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="officer-header">
+            <div class="avatar-chip">MK</div>
+            <div>
+              <h4>
+                <button
+                  class="person-name-btn person-link"
+                  data-name="Mizuki Koyama"
+                  data-role-en="Member"
+                  data-role-ja="メンバー"
+                  data-year="Freshman"
+                  data-major="Business / Economics"
+                  data-from="Japan"
+                  data-comment-en=""
+                  data-comment-ja=""
+                  data-photo="member-mizuki.jpg"
+                >
+                  Mizuki Koyama
+                </button>
+              </h4>
+              <div class="role">Member</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="officer-header">
+            <div class="avatar-chip">H</div>
+            <div>
+              <h4>
+                <button
+                  class="person-name-btn person-link"
+                  data-name="Haruna"
+                  data-role-en="Member"
+                  data-role-ja="メンバー"
+                  data-year="Freshman"
+                  data-major="Undeclared"
+                  data-from="Japan"
+                  data-comment-en=""
+                  data-comment-ja=""
+                  data-photo="member-haruna.jpg"
+                >
+                  Haruna
+                </button>
+              </h4>
+              <div class="role">Member</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="officer-header">
+            <div class="avatar-chip">RT</div>
+            <div>
+              <h4>
+                <button
+                  class="person-name-btn person-link"
+                  data-name="Rika Tejima"
+                  data-role-en="Member"
+                  data-role-ja="メンバー"
+                  data-year="Sophomore"
+                  data-major="Liberal Arts"
+                  data-from="Japan"
+                  data-comment-en=""
+                  data-comment-ja=""
+                  data-photo="member-rika.jpg"
+                >
+                  Rika Tejima
+                </button>
+              </h4>
+              <div class="role">Member</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="officer-header">
+            <div class="avatar-chip">SI</div>
+            <div>
+              <h4>
+                <button
+                  class="person-name-btn person-link"
+                  data-name="Shokaku Iwaki"
+                  data-role-en="Member"
+                  data-role-ja="メンバー"
+                  data-year="Sophomore"
+                  data-major="STEM / Engineering"
+                  data-from="Japan"
+                  data-comment-en=""
+                  data-comment-ja=""
+                  data-photo="member-shokaku.jpg"
+                >
+                  Shokaku Iwaki
+                </button>
+              </h4>
+              <div class="role">Member</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="officer-header">
+            <div class="avatar-chip">RW</div>
+            <div>
+              <h4>
+                <button
+                  class="person-name-btn person-link"
+                  data-name="Reimon Wada"
+                  data-role-en="Member"
+                  data-role-ja="メンバー"
+                  data-year="Freshman"
+                  data-major="Computer Science"
+                  data-from="Japan"
+                  data-comment-en=""
+                  data-comment-ja=""
+                  data-photo="member-reimon.jpg"
+                >
+                  Reimon Wada
+                </button>
+              </h4>
+              <div class="role">Member</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="officer-header">
+            <div class="avatar-chip">R</div>
+            <div>
+              <h4>
+                <button
+                  class="person-name-btn person-link"
+                  data-name="Risa"
+                  data-role-en="Member"
+                  data-role-ja="メンバー"
+                  data-year="Sophomore"
+                  data-major="Psychology"
+                  data-from="Japan"
+                  data-comment-en=""
+                  data-comment-ja=""
+                  data-photo="member-risa.jpg"
+                >
+                  Risa
+                </button>
+              </h4>
+              <div class="role">Member</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="officer-header">
+            <div class="avatar-chip">TK</div>
+            <div>
+              <h4>
+                <button
+                  class="person-name-btn person-link"
+                  data-name="Taiyo Kinoshita"
+                  data-role-en="Member"
+                  data-role-ja="メンバー"
+                  data-year="Freshman"
+                  data-major="Physical Education / Sports"
+                  data-from="Japan"
+                  data-comment-en=""
+                  data-comment-ja=""
+                  data-photo="member-taiyo.jpg"
+                >
+                  Taiyo Kinoshita
+                </button>
+              </h4>
+              <div class="role">Member</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="officer-header">
+            <div class="avatar-chip">K</div>
+            <div>
+              <h4>
+                <button
+                  class="person-name-btn person-link"
+                  data-name="Kaito"
+                  data-role-en="Member"
+                  data-role-ja="メンバー"
+                  data-year="Freshman"
+                  data-major="Undeclared"
+                  data-from="Japan"
+                  data-comment-en=""
+                  data-comment-ja=""
+                  data-photo="member-kaito.jpg"
+                >
+                  Kaito
+                </button>
+              </h4>
+              <div class="role">Member</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="officer-header">
+            <div class="avatar-chip">A</div>
+            <div>
+              <h4>
+                <button
+                  class="person-name-btn person-link"
+                  data-name="Ayumu"
+                  data-role-en="Member"
+                  data-role-ja="メンバー"
+                  data-year="Sophomore"
+                  data-major="Economics"
+                  data-from="Japan"
+                  data-comment-en=""
+                  data-comment-ja=""
+                  data-photo="member-ayumu.jpg"
+                >
+                  Ayumu
+                </button>
+              </h4>
+              <div class="role">Member</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="officer-header">
+            <div class="avatar-chip">A</div>
+            <div>
+              <h4>
+                <button
+                  class="person-name-btn person-link"
+                  data-name="Anna"
+                  data-role-en="Member"
+                  data-role-ja="メンバー"
+                  data-year="Freshman"
+                  data-major="Design / Art"
+                  data-from="Japan"
+                  data-comment-en=""
+                  data-comment-ja=""
+                  data-photo="member-anna1.jpg"
+                >
+                  Anna
+                </button>
+              </h4>
+              <div class="role">Member</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="officer-header">
+            <div class="avatar-chip">A</div>
+            <div>
+              <h4>
+                <button
+                  class="person-name-btn person-link"
+                  data-name="Anna"
+                  data-role-en="Member"
+                  data-role-ja="メンバー"
+                  data-year="Freshman"
+                  data-major="Liberal Arts"
+                  data-from="Japan"
+                  data-comment-en=""
+                  data-comment-ja=""
+                  data-photo="member-anna2.jpg"
+                >
+                  Anna
+                </button>
+              </h4>
+              <div class="role">Member</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="officer-header">
+            <div class="avatar-chip">Y</div>
+            <div>
+              <h4>
+                <button
+                  class="person-name-btn person-link"
+                  data-name="Yuumi"
+                  data-role-en="Member"
+                  data-role-ja="メンバー"
+                  data-year="Freshman"
+                  data-major="International Studies"
+                  data-from="Japan"
+                  data-comment-en=""
+                  data-comment-ja=""
+                  data-photo="member-yuumi.jpg"
+                >
+                  Yuumi
+                </button>
+              </h4>
+              <div class="role">Member</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+    <!-- Events -->
+    <section id="events">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="tag">Events</div>
+            <div class="section-title lang-en">Upcoming &amp; past events</div>
+            <div class="section-title lang-ja">これから・これまでのイベント</div>
+          </div>
+          <p class="section-sub lang-en">
+            We host several events each quarter. New members and first-time visitors are always welcome.
+          </p>
+          <p class="section-sub lang-ja">
+            各クォーターでいくつかのイベントを開催しています。初参加や途中参加でも、いつでも歓迎です。
+          </p>
+        </div>
+
+        <h3 class="lang-en">Upcoming events</h3>
+        <h3 class="lang-ja">これからのイベント</h3>
+
+        <div class="event-list">
+          <div class="event">
+            <div class="event-date">TBD · Fall Quarter</div>
+            <div class="event-title">
+              Fall Welcome &amp; Game Night
+              <span class="badge">Open</span>
+            </div>
+            <div class="event-meta lang-en">
+              Location: De Anza Campus · Time: 5:00–7:00 PM<br />
+              A casual welcome event with games and icebreakers.
+            </div>
+            <div class="event-meta lang-ja">
+              場所：De Anza キャンパス · 時間：17:00–19:00<br />
+              ゲームやアイスブレイク中心のカジュアルなウェルカムイベントです。
+            </div>
+          </div>
+
+          <div class="event">
+            <div class="event-date">TBD · Winter Quarter</div>
+            <div class="event-title">
+              Language Exchange Session
+              <span class="badge">Open</span>
+            </div>
+            <div class="event-meta lang-en">
+              English ⇄ Japanese conversation in small groups. All levels welcome.
+            </div>
+            <div class="event-meta lang-ja">
+              少人数グループでの英語 ⇄ 日本語の会話練習イベントです。レベルは問いません。
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <h3 class="lang-en">Past highlights</h3>
+        <h3 class="lang-ja">過去の主なイベント</h3>
+
+        <div class="event-list">
+          <div class="event">
+            <div class="event-date">Sample · Spring</div>
+            <div class="event-title">Sakura Picnic</div>
+            <div class="event-meta lang-en">
+              Picnic-style hanami with snacks and outdoor games.
+            </div>
+            <div class="event-meta lang-ja">
+              お菓子とゲームを楽しみながらのお花見ピクニック。
+            </div>
+          </div>
+
+          <div class="event">
+            <div class="event-date">Sample · Fall</div>
+            <div class="event-title">Anime &amp; Culture Night</div>
+            <div class="event-meta lang-en">
+              Using anime as a starting point to talk about life in Japan.
+            </div>
+            <div class="event-meta lang-ja">
+              アニメをきっかけに、日本の生活や文化について語り合うイベントでした。
+            </div>
+          </div>
+        </div>
+
+        <!-- Calendar (2025 Nov – 2026 Apr) -->
+        <div class="calendar-box">
+          <div class="calendar-header">
+            <div class="calendar-title">
+              <span class="lang-en">JSA Event Calendar</span>
+              <span class="lang-ja">JSA イベントカレンダー</span>
+            </div>
+            <div class="calendar-sub lang-en">Nov 2025 – Apr 2026 · Click an event to see details &amp; Google Form.</div>
+            <div class="calendar-sub lang-ja">2025年11月〜2026年4月 · イベントをクリックすると詳細と Google Form が表示されます。</div>
+          </div>
+
+          <div class="calendar-tabs" id="calendar-tabs">
+            <button class="calendar-tab calendar-tab-active" data-target="cal-2025-11">
+              <span class="lang-en">Nov 2025</span><span class="lang-ja">2025年11月</span>
+            </button>
+            <button class="calendar-tab" data-target="cal-2025-12">
+              <span class="lang-en">Dec 2025</span><span class="lang-ja">2025年12月</span>
+            </button>
+            <button class="calendar-tab" data-target="cal-2026-01">
+              <span class="lang-en">Jan 2026</span><span class="lang-ja">2026年1月</span>
+            </button>
+            <button class="calendar-tab" data-target="cal-2026-02">
+              <span class="lang-en">Feb 2026</span><span class="lang-ja">2026年2月</span>
+            </button>
+            <button class="calendar-tab" data-target="cal-2026-03">
+              <span class="lang-en">Mar 2026</span><span class="lang-ja">2026年3月</span>
+            </button>
+            <button class="calendar-tab" data-target="cal-2026-04">
+              <span class="lang-en">Apr 2026</span><span class="lang-ja">2026年4月</span>
+            </button>
+          </div>
+
+          <div id="calendar-months">
+            <!-- 2025-11 (正しいカレンダー) -->
+            <div class="calendar-month calendar-month-active" id="cal-2025-11" data-year="2025" data-month="11">
+              <div class="calendar-month-label">
+                <span class="lang-en">November 2025</span>
+                <span class="lang-ja">2025年11月</span>
+              </div>
+              <div class="calendar-grid">
+                <!-- Header -->
+                <div class="calendar-day-header">Sun</div>
+                <div class="calendar-day-header">Mon</div>
+                <div class="calendar-day-header">Tue</div>
+                <div class="calendar-day-header">Wed</div>
+                <div class="calendar-day-header">Thu</div>
+                <div class="calendar-day-header">Fri</div>
+                <div class="calendar-day-header">Sat</div>
+
+                <!-- Week 1: [0,0,0,0,0,0,1] -->
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day" data-day="1">
+                  <div class="calendar-date">1</div>
+                </div>
+
+                <!-- Week 2: [2,3,4,5,6,7,8] -->
+                <div class="calendar-day" data-day="2">
+                  <div class="calendar-date">2</div>
+                  <!-- BBQ Event -->
+                  <button
+                    class="calendar-event event-link"
+                    data-title-en="BBQ Event @ Memorial Park"
+                    data-title-ja="BBQ イベント（Memorial Park）"
+                    data-date="Sun, Nov 2, 2025 · 1:00–5:30 PM"
+                    data-time="1:00–5:30 PM"
+                    data-location-en="Memorial Park · 21153 Christensen Dr, Cupertino, CA 95014"
+                    data-location-ja="Memorial Park（21153 Christensen Dr, Cupertino, CA 95014）"
+                    data-detail-en="Casual JSA BBQ with food, outdoor games, and time to relax together."
+                    data-detail-ja="JSA 主催のカジュアルな BBQ イベントです。食べ物や屋外ゲームを楽しみながら、ゆっくり交流しましょう。"
+                    data-url=""
+                  >
+                    BBQ Event
+                  </button>
+                </div>
+                <div class="calendar-day" data-day="3"><div class="calendar-date">3</div></div>
+                <div class="calendar-day" data-day="4"><div class="calendar-date">4</div></div>
+                <div class="calendar-day" data-day="5"><div class="calendar-date">5</div></div>
+                <div class="calendar-day" data-day="6"><div class="calendar-date">6</div></div>
+                <div class="calendar-day" data-day="7"><div class="calendar-date">7</div></div>
+                <div class="calendar-day" data-day="8">
+                  <div class="calendar-date">8</div>
+                  <!-- Halloween Party -->
+                  <button
+                    class="calendar-event event-link"
+                    data-title-en="Halloween Party (KASA × TSA × HKSA × JSA)"
+                    data-title-ja="ハロウィンパーティー（KASA × TSA × HKSA × JSA）"
+                    data-date="Sat, Nov 8, 2025 · 6:00–9:00 PM"
+                    data-time="6:00–9:00 PM"
+                    data-location-en="2123 Bering Dr, San Jose, CA 95131"
+                    data-location-ja="2123 Bering Dr, San Jose, CA 95131"
+                    data-detail-en="Joint Halloween party with KASA, TSA, HKSA, and JSA. Costumes, games, photo spots, and more. Instagram: KASA @de_anza_kasa · TSA @deanza_tsa · HKSA @hksadeanza · JSA @deanza.jsa"
+                    data-detail-ja="KASA🇰🇷・TSA🇹🇼・HKSA🇭🇰・JSA🇯🇵 の4クラブ合同ハロウィンパーティーです。コスチュームやゲーム、フォトスポットなどを用意しています。Instagram：KASA @de_anza_kasa · TSA @deanza_tsa · HKSA @hksadeanza · JSA @deanza.jsa"
+                    data-url=""
+                  >
+                    Halloween Party
+                  </button>
+                </div>
+
+                <!-- Week 3: [9,10,11,12,13,14,15] -->
+                <div class="calendar-day" data-day="9"><div class="calendar-date">9</div></div>
+                <div class="calendar-day" data-day="10"><div class="calendar-date">10</div></div>
+                <div class="calendar-day" data-day="11"><div class="calendar-date">11</div></div>
+                <div class="calendar-day" data-day="12"><div class="calendar-date">12</div></div>
+                <div class="calendar-day" data-day="13"><div class="calendar-date">13</div></div>
+                <div class="calendar-day" data-day="14"><div class="calendar-date">14</div></div>
+                <div class="calendar-day" data-day="15"><div class="calendar-date">15</div></div>
+
+                <!-- Week 4: [16,17,18,19,20,21,22] -->
+                <div class="calendar-day" data-day="16"><div class="calendar-date">16</div></div>
+                <div class="calendar-day" data-day="17"><div class="calendar-date">17</div></div>
+                <div class="calendar-day" data-day="18"><div class="calendar-date">18</div></div>
+                <div class="calendar-day" data-day="19"><div class="calendar-date">19</div></div>
+                <div class="calendar-day" data-day="20"><div class="calendar-date">20</div></div>
+                <div class="calendar-day" data-day="21"><div class="calendar-date">21</div></div>
+                <div class="calendar-day" data-day="22"><div class="calendar-date">22</div></div>
+
+                <!-- Week 5: [23,24,25,26,27,28,29] -->
+                <div class="calendar-day" data-day="23"><div class="calendar-date">23</div></div>
+                <div class="calendar-day" data-day="24"><div class="calendar-date">24</div></div>
+                <div class="calendar-day" data-day="25"><div class="calendar-date">25</div></div>
+                <div class="calendar-day" data-day="26"><div class="calendar-date">26</div></div>
+                <div class="calendar-day" data-day="27"><div class="calendar-date">27</div></div>
+                <div class="calendar-day" data-day="28"><div class="calendar-date">28</div></div>
+                <div class="calendar-day" data-day="29"><div class="calendar-date">29</div></div>
+
+                <!-- Week 6: [30,0,0,0,0,0,0] -->
+                <div class="calendar-day" data-day="30"><div class="calendar-date">30</div></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+              </div>
+            </div>
+
+            <!-- 2025-12 -->
+            <div class="calendar-month" id="cal-2025-12" data-year="2025" data-month="12">
+              <div class="calendar-month-label">
+                <span class="lang-en">December 2025</span>
+                <span class="lang-ja">2025年12月</span>
+              </div>
+              <div class="calendar-grid">
+                <div class="calendar-day-header">Sun</div>
+                <div class="calendar-day-header">Mon</div>
+                <div class="calendar-day-header">Tue</div>
+                <div class="calendar-day-header">Wed</div>
+                <div class="calendar-day-header">Thu</div>
+                <div class="calendar-day-header">Fri</div>
+                <div class="calendar-day-header">Sat</div>
+
+                <!-- [0,1,2,3,4,5,6] -->
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day" data-day="1"><div class="calendar-date">1</div></div>
+                <div class="calendar-day" data-day="2"><div class="calendar-date">2</div></div>
+                <div class="calendar-day" data-day="3">
+                  <div class="calendar-date">3</div>
+                  <!-- Sports Event -->
+                  <button
+                    class="calendar-event event-link"
+                    data-title-en="JSA × DABA Sports Night"
+                    data-title-ja="JSA × DABA スポーツイベント"
+                    data-date="Wed, Dec 3, 2025 · 7:30–11:00 PM"
+                    data-time="7:30–11:00 PM"
+                    data-location-en="De Anza College Basketball Gym"
+                    data-location-ja="De Anza College バスケットボールジム"
+                    data-detail-en="Collaboration sports event with De Anza Basketball Association (DABA) and JSA. Basketball games, free play, and community time. Instagram: DABA @daba_deanza · JSA @deanza.jsa"
+                    data-detail-ja="De Anza Basketball Association (DABA)🏀 と JSA🇯🇵 のコラボスポーツイベントです。バスケットボールの試合やフリープレイを通して交流します。Instagram：DABA @daba_deanza · JSA @deanza.jsa"
+                    data-url=""
+                  >
+                    Sports Event
+                  </button>
+                </div>
+                <div class="calendar-day" data-day="4"><div class="calendar-date">4</div></div>
+                <div class="calendar-day" data-day="5"><div class="calendar-date">5</div></div>
+                <div class="calendar-day" data-day="6"><div class="calendar-date">6</div></div>
+
+                <!-- [7,8,9,10,11,12,13] -->
+                <div class="calendar-day" data-day="7"><div class="calendar-date">7</div></div>
+                <div class="calendar-day" data-day="8"><div class="calendar-date">8</div></div>
+                <div class="calendar-day" data-day="9"><div class="calendar-date">9</div></div>
+                <div class="calendar-day" data-day="10"><div class="calendar-date">10</div></div>
+                <div class="calendar-day" data-day="11"><div class="calendar-date">11</div></div>
+                <div class="calendar-day" data-day="12"><div class="calendar-date">12</div></div>
+                <div class="calendar-day" data-day="13"><div class="calendar-date">13</div></div>
+
+                <!-- [14,15,16,17,18,19,20] -->
+                <div class="calendar-day" data-day="14"><div class="calendar-date">14</div></div>
+                <div class="calendar-day" data-day="15"><div class="calendar-date">15</div></div>
+                <div class="calendar-day" data-day="16"><div class="calendar-date">16</div></div>
+                <div class="calendar-day" data-day="17"><div class="calendar-date">17</div></div>
+                <div class="calendar-day" data-day="18"><div class="calendar-date">18</div></div>
+                <div class="calendar-day" data-day="19"><div class="calendar-date">19</div></div>
+                <div class="calendar-day" data-day="20"><div class="calendar-date">20</div></div>
+
+                <!-- [21,22,23,24,25,26,27] -->
+                <div class="calendar-day" data-day="21"><div class="calendar-date">21</div></div>
+                <div class="calendar-day" data-day="22"><div class="calendar-date">22</div></div>
+                <div class="calendar-day" data-day="23"><div class="calendar-date">23</div></div>
+                <div class="calendar-day" data-day="24"><div class="calendar-date">24</div></div>
+                <div class="calendar-day" data-day="25"><div class="calendar-date">25</div></div>
+                <div class="calendar-day" data-day="26"><div class="calendar-date">26</div></div>
+                <div class="calendar-day" data-day="27"><div class="calendar-date">27</div></div>
+
+                <!-- [28,29,30,31,0,0,0] -->
+                <div class="calendar-day" data-day="28"><div class="calendar-date">28</div></div>
+                <div class="calendar-day" data-day="29"><div class="calendar-date">29</div></div>
+                <div class="calendar-day" data-day="30"><div class="calendar-date">30</div></div>
+                <div class="calendar-day" data-day="31"><div class="calendar-date">31</div></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+              </div>
+            </div>
+
+            <!-- 2026-01 -->
+            <div class="calendar-month" id="cal-2026-01" data-year="2026" data-month="1">
+              <div class="calendar-month-label">
+                <span class="lang-en">January 2026</span>
+                <span class="lang-ja">2026年1月</span>
+              </div>
+              <div class="calendar-grid">
+                <div class="calendar-day-header">Sun</div>
+                <div class="calendar-day-header">Mon</div>
+                <div class="calendar-day-header">Tue</div>
+                <div class="calendar-day-header">Wed</div>
+                <div class="calendar-day-header">Thu</div>
+                <div class="calendar-day-header">Fri</div>
+                <div class="calendar-day-header">Sat</div>
+
+                <!-- [0,0,0,0,1,2,3] -->
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day" data-day="1"><div class="calendar-date">1</div></div>
+                <div class="calendar-day" data-day="2"><div class="calendar-date">2</div></div>
+                <div class="calendar-day" data-day="3"><div class="calendar-date">3</div></div>
+
+                <!-- [4,5,6,7,8,9,10] -->
+                <div class="calendar-day" data-day="4"><div class="calendar-date">4</div></div>
+                <div class="calendar-day" data-day="5"><div class="calendar-date">5</div></div>
+                <div class="calendar-day" data-day="6"><div class="calendar-date">6</div></div>
+                <div class="calendar-day" data-day="7"><div class="calendar-date">7</div></div>
+                <div class="calendar-day" data-day="8"><div class="calendar-date">8</div></div>
+                <div class="calendar-day" data-day="9"><div class="calendar-date">9</div></div>
+                <div class="calendar-day" data-day="10"><div class="calendar-date">10</div></div>
+
+                <!-- [11,12,13,14,15,16,17] -->
+                <div class="calendar-day" data-day="11"><div class="calendar-date">11</div></div>
+                <div class="calendar-day" data-day="12"><div class="calendar-date">12</div></div>
+                <div class="calendar-day" data-day="13"><div class="calendar-date">13</div></div>
+                <div class="calendar-day" data-day="14"><div class="calendar-date">14</div></div>
+                <div class="calendar-day" data-day="15"><div class="calendar-date">15</div></div>
+                <div class="calendar-day" data-day="16"><div class="calendar-date">16</div></div>
+                <div class="calendar-day" data-day="17"><div class="calendar-date">17</div></div>
+
+                <!-- [18,19,20,21,22,23,24] -->
+                <div class="calendar-day" data-day="18"><div class="calendar-date">18</div></div>
+                <div class="calendar-day" data-day="19"><div class="calendar-date">19</div></div>
+                <div class="calendar-day" data-day="20"><div class="calendar-date">20</div></div>
+                <div class="calendar-day" data-day="21"><div class="calendar-date">21</div></div>
+                <div class="calendar-day" data-day="22"><div class="calendar-date">22</div></div>
+                <div class="calendar-day" data-day="23"><div class="calendar-date">23</div></div>
+                <div class="calendar-day" data-day="24"><div class="calendar-date">24</div></div>
+
+                <!-- [25,26,27,28,29,30,31] -->
+                <div class="calendar-day" data-day="25"><div class="calendar-date">25</div></div>
+                <div class="calendar-day" data-day="26"><div class="calendar-date">26</div></div>
+                <div class="calendar-day" data-day="27"><div class="calendar-date">27</div></div>
+                <div class="calendar-day" data-day="28"><div class="calendar-date">28</div></div>
+                <div class="calendar-day" data-day="29"><div class="calendar-date">29</div></div>
+                <div class="calendar-day" data-day="30"><div class="calendar-date">30</div></div>
+                <div class="calendar-day" data-day="31"><div class="calendar-date">31</div></div>
+              </div>
+            </div>
+
+            <!-- 2026-02 -->
+            <div class="calendar-month" id="cal-2026-02" data-year="2026" data-month="2">
+              <div class="calendar-month-label">
+                <span class="lang-en">February 2026</span>
+                <span class="lang-ja">2026年2月</span>
+              </div>
+              <div class="calendar-grid">
+                <div class="calendar-day-header">Sun</div>
+                <div class="calendar-day-header">Mon</div>
+                <div class="calendar-day-header">Tue</div>
+                <div class="calendar-day-header">Wed</div>
+                <div class="calendar-day-header">Thu</div>
+                <div class="calendar-day-header">Fri</div>
+                <div class="calendar-day-header">Sat</div>
+
+                <!-- [1,2,3,4,5,6,7] -->
+                <div class="calendar-day" data-day="1"><div class="calendar-date">1</div></div>
+                <div class="calendar-day" data-day="2"><div class="calendar-date">2</div></div>
+                <div class="calendar-day" data-day="3"><div class="calendar-date">3</div></div>
+                <div class="calendar-day" data-day="4"><div class="calendar-date">4</div></div>
+                <div class="calendar-day" data-day="5"><div class="calendar-date">5</div></div>
+                <div class="calendar-day" data-day="6"><div class="calendar-date">6</div></div>
+                <div class="calendar-day" data-day="7"><div class="calendar-date">7</div></div>
+
+                <!-- [8,9,10,11,12,13,14] -->
+                <div class="calendar-day" data-day="8"><div class="calendar-date">8</div></div>
+                <div class="calendar-day" data-day="9"><div class="calendar-date">9</div></div>
+                <div class="calendar-day" data-day="10"><div class="calendar-date">10</div></div>
+                <div class="calendar-day" data-day="11"><div class="calendar-date">11</div></div>
+                <div class="calendar-day" data-day="12"><div class="calendar-date">12</div></div>
+                <div class="calendar-day" data-day="13"><div class="calendar-date">13</div></div>
+                <div class="calendar-day" data-day="14"><div class="calendar-date">14</div></div>
+
+                <!-- [15,16,17,18,19,20,21] -->
+                <div class="calendar-day" data-day="15"><div class="calendar-date">15</div></div>
+                <div class="calendar-day" data-day="16"><div class="calendar-date">16</div></div>
+                <div class="calendar-day" data-day="17"><div class="calendar-date">17</div></div>
+                <div class="calendar-day" data-day="18"><div class="calendar-date">18</div></div>
+                <div class="calendar-day" data-day="19"><div class="calendar-date">19</div></div>
+                <div class="calendar-day" data-day="20"><div class="calendar-date">20</div></div>
+                <div class="calendar-day" data-day="21"><div class="calendar-date">21</div></div>
+
+                <!-- [22,23,24,25,26,27,28] -->
+                <div class="calendar-day" data-day="22"><div class="calendar-date">22</div></div>
+                <div class="calendar-day" data-day="23"><div class="calendar-date">23</div></div>
+                <div class="calendar-day" data-day="24"><div class="calendar-date">24</div></div>
+                <div class="calendar-day" data-day="25"><div class="calendar-date">25</div></div>
+                <div class="calendar-day" data-day="26"><div class="calendar-date">26</div></div>
+                <div class="calendar-day" data-day="27"><div class="calendar-date">27</div></div>
+                <div class="calendar-day" data-day="28"><div class="calendar-date">28</div></div>
+              </div>
+            </div>
+
+            <!-- 2026-03 -->
+            <div class="calendar-month" id="cal-2026-03" data-year="2026" data-month="3">
+              <div class="calendar-month-label">
+                <span class="lang-en">March 2026</span>
+                <span class="lang-ja">2026年3月</span>
+              </div>
+              <div class="calendar-grid">
+                <div class="calendar-day-header">Sun</div>
+                <div class="calendar-day-header">Mon</div>
+                <div class="calendar-day-header">Tue</div>
+                <div class="calendar-day-header">Wed</div>
+                <div class="calendar-day-header">Thu</div>
+                <div class="calendar-day-header">Fri</div>
+                <div class="calendar-day-header">Sat</div>
+
+                <!-- [1,2,3,4,5,6,7] -->
+                <div class="calendar-day" data-day="1"><div class="calendar-date">1</div></div>
+                <div class="calendar-day" data-day="2"><div class="calendar-date">2</div></div>
+                <div class="calendar-day" data-day="3"><div class="calendar-date">3</div></div>
+                <div class="calendar-day" data-day="4"><div class="calendar-date">4</div></div>
+                <div class="calendar-day" data-day="5"><div class="calendar-date">5</div></div>
+                <div class="calendar-day" data-day="6"><div class="calendar-date">6</div></div>
+                <div class="calendar-day" data-day="7"><div class="calendar-date">7</div></div>
+
+                <!-- [8,9,10,11,12,13,14] -->
+                <div class="calendar-day" data-day="8"><div class="calendar-date">8</div></div>
+                <div class="calendar-day" data-day="9"><div class="calendar-date">9</div></div>
+                <div class="calendar-day" data-day="10"><div class="calendar-date">10</div></div>
+                <div class="calendar-day" data-day="11"><div class="calendar-date">11</div></div>
+                <div class="calendar-day" data-day="12"><div class="calendar-date">12</div></div>
+                <div class="calendar-day" data-day="13"><div class="calendar-date">13</div></div>
+                <div class="calendar-day" data-day="14"><div class="calendar-date">14</div></div>
+
+                <!-- [15,16,17,18,19,20,21] -->
+                <div class="calendar-day" data-day="15"><div class="calendar-date">15</div></div>
+                <div class="calendar-day" data-day="16"><div class="calendar-date">16</div></div>
+                <div class="calendar-day" data-day="17"><div class="calendar-date">17</div></div>
+                <div class="calendar-day" data-day="18"><div class="calendar-date">18</div></div>
+                <div class="calendar-day" data-day="19"><div class="calendar-date">19</div></div>
+                <div class="calendar-day" data-day="20"><div class="calendar-date">20</div></div>
+                <div class="calendar-day" data-day="21"><div class="calendar-date">21</div></div>
+
+                <!-- [22,23,24,25,26,27,28] -->
+                <div class="calendar-day" data-day="22"><div class="calendar-date">22</div></div>
+                <div class="calendar-day" data-day="23"><div class="calendar-date">23</div></div>
+                <div class="calendar-day" data-day="24"><div class="calendar-date">24</div></div>
+                <div class="calendar-day" data-day="25"><div class="calendar-date">25</div></div>
+                <div class="calendar-day" data-day="26"><div class="calendar-date">26</div></div>
+                <div class="calendar-day" data-day="27"><div class="calendar-date">27</div></div>
+                <div class="calendar-day" data-day="28"><div class="calendar-date">28</div></div>
+
+                <!-- [29,30,31,0,0,0,0] -->
+                <div class="calendar-day" data-day="29"><div class="calendar-date">29</div></div>
+                <div class="calendar-day" data-day="30"><div class="calendar-date">30</div></div>
+                <div class="calendar-day" data-day="31"><div class="calendar-date">31</div></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+              </div>
+            </div>
+
+            <!-- 2026-04 -->
+            <div class="calendar-month" id="cal-2026-04" data-year="2026" data-month="4">
+              <div class="calendar-month-label">
+                <span class="lang-en">April 2026</span>
+                <span class="lang-ja">2026年4月</span>
+              </div>
+              <div class="calendar-grid">
+                <div class="calendar-day-header">Sun</div>
+                <div class="calendar-day-header">Mon</div>
+                <div class="calendar-day-header">Tue</div>
+                <div class="calendar-day-header">Wed</div>
+                <div class="calendar-day-header">Thu</div>
+                <div class="calendar-day-header">Fri</div>
+                <div class="calendar-day-header">Sat</div>
+
+                <!-- [0,0,0,1,2,3,4] -->
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day" data-day="1"><div class="calendar-date">1</div></div>
+                <div class="calendar-day" data-day="2"><div class="calendar-date">2</div></div>
+                <div class="calendar-day" data-day="3"><div class="calendar-date">3</div></div>
+                <div class="calendar-day" data-day="4"><div class="calendar-date">4</div></div>
+
+                <!-- [5,6,7,8,9,10,11] -->
+                <div class="calendar-day" data-day="5"><div class="calendar-date">5</div></div>
+                <div class="calendar-day" data-day="6"><div class="calendar-date">6</div></div>
+                <div class="calendar-day" data-day="7"><div class="calendar-date">7</div></div>
+                <div class="calendar-day" data-day="8"><div class="calendar-date">8</div></div>
+                <div class="calendar-day" data-day="9"><div class="calendar-date">9</div></div>
+                <div class="calendar-day" data-day="10"><div class="calendar-date">10</div></div>
+                <div class="calendar-day" data-day="11"><div class="calendar-date">11</div></div>
+
+                <!-- [12,13,14,15,16,17,18] -->
+                <div class="calendar-day" data-day="12"><div class="calendar-date">12</div></div>
+                <div class="calendar-day" data-day="13"><div class="calendar-date">13</div></div>
+                <div class="calendar-day" data-day="14"><div class="calendar-date">14</div></div>
+                <div class="calendar-day" data-day="15"><div class="calendar-date">15</div></div>
+                <div class="calendar-day" data-day="16"><div class="calendar-date">16</div></div>
+                <div class="calendar-day" data-day="17"><div class="calendar-date">17</div></div>
+                <div class="calendar-day" data-day="18"><div class="calendar-date">18</div></div>
+
+                <!-- [19,20,21,22,23,24,25] -->
+                <div class="calendar-day" data-day="19"><div class="calendar-date">19</div></div>
+                <div class="calendar-day" data-day="20"><div class="calendar-date">20</div></div>
+                <div class="calendar-day" data-day="21"><div class="calendar-date">21</div></div>
+                <div class="calendar-day" data-day="22"><div class="calendar-date">22</div></div>
+                <div class="calendar-day" data-day="23"><div class="calendar-date">23</div></div>
+                <div class="calendar-day" data-day="24"><div class="calendar-date">24</div></div>
+                <div class="calendar-day" data-day="25"><div class="calendar-date">25</div></div>
+
+                <!-- [26,27,28,29,30,0,0] -->
+                <div class="calendar-day" data-day="26"><div class="calendar-date">26</div></div>
+                <div class="calendar-day" data-day="27"><div class="calendar-date">27</div></div>
+                <div class="calendar-day" data-day="28"><div class="calendar-date">28</div></div>
+                <div class="calendar-day" data-day="29"><div class="calendar-date">29</div></div>
+                <div class="calendar-day" data-day="30"><div class="calendar-date">30</div></div>
+                <div class="calendar-day calendar-empty"></div>
+                <div class="calendar-day calendar-empty"></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="calendar-note lang-en">
+            To add more events, place
+            <code>&lt;button class="calendar-event event-link" ...&gt;Title&lt;/button&gt;</code>
+            inside the day you want and fill in the data attributes.
+          </p>
+          <p class="calendar-note lang-ja">
+            イベントを追加したい場合は、該当する日付の中に
+            <code>&lt;button class="calendar-event event-link" ...&gt;タイトル&lt;/button&gt;</code>
+            を入れ、data 属性に情報と Google Form の URL を設定してください。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Join -->
+    <section id="join">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="tag">Join</div>
+            <div class="section-title lang-en">Become a member</div>
+            <div class="section-title lang-ja">メンバーになるには</div>
+          </div>
+          <p class="section-sub lang-en">
+            You don’t need to be Japanese or speak Japanese to join. If you’re curious, you’re welcome.
+          </p>
+          <p class="section-sub lang-ja">
+            日本人である必要も、日本語が話せる必要もありません。「ちょっと興味がある」だけでも大歓迎です。
+          </p>
+        </div>
+
+        <div class="join-box">
+          <h3 class="lang-en">Why join JSA?</h3>
+          <h3 class="lang-ja">JSA に参加するメリット</h3>
+
+          <div class="join-grid">
+            <div>
+              <ul class="bullet-list lang-en">
+                <li>Meet friends who care about Japan and global culture</li>
+                <li>Gain leadership experience by planning events</li>
+                <li>Practice English and Japanese in a relaxed setting</li>
+                <li>Share tips about transfer, careers, and student life</li>
+              </ul>
+              <ul class="bullet-list lang-ja">
+                <li>日本や国際的なカルチャーに関心のある仲間と出会える</li>
+                <li>イベント企画を通してリーダーシップ経験を積める</li>
+                <li>カジュアルな雰囲気で英語・日本語の会話練習ができる</li>
+                <li>編入・進路・学生生活の情報をお互いに共有できる</li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 class="lang-en">How to join</h3>
+              <h3 class="lang-ja">参加方法</h3>
+
+              <ul class="bullet-list lang-en">
+                <li>Visit one of our weekly meetings on campus</li>
+                <li>Send us a message on Instagram</li>
+                <li>Fill out the membership form at the beginning of the quarter</li>
+              </ul>
+              <ul class="bullet-list lang-ja">
+                <li>キャンパスでのウィークリーミーティングに参加する</li>
+                <li>Instagram から「参加したい」と連絡する</li>
+                <li>学期初めに配布するメンバー登録フォームに記入する</li>
+              </ul>
+
+              <p class="contact-note lang-en">
+                We’ll add your email to our mailing list so you can stay updated on upcoming events.
+              </p>
+              <p class="contact-note lang-ja">
+                登録後は、今後のイベント情報をメールや SNS を通してお届けします。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="tag">FAQ</div>
+            <div class="section-title lang-en">Frequently asked questions</div>
+            <div class="section-title lang-ja">よくある質問</div>
+          </div>
+          <p class="section-sub lang-en">
+            Here are some quick answers. Feel free to contact us if you’re not sure about anything.
+          </p>
+          <p class="section-sub lang-ja">
+            参加を迷っている方のために、よくある質問をまとめました。分からないことがあれば、いつでもお問い合わせください。
+          </p>
+        </div>
+
+        <div class="faq-grid">
+          <div class="faq-item">
+            <div class="faq-q lang-en">Do I have to be Japanese to join?</div>
+            <div class="faq-q lang-ja">日本人じゃないと入れませんか？</div>
+            <div class="faq-a lang-en">
+              Not at all. Many of our members are not Japanese. Anyone who is interested in Japan is welcome.
+            </div>
+            <div class="faq-a lang-ja">
+              いいえ。日本人ではないメンバーも多く、日本に興味がある方ならどなたでも参加できます。
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-q lang-en">Do I need to speak Japanese?</div>
+            <div class="faq-q lang-ja">日本語が話せなくても大丈夫？</div>
+            <div class="faq-a lang-en">
+              No. Most events are mainly in English, with chances to use Japanese if you want to.
+            </div>
+            <div class="faq-a lang-ja">
+              大丈夫です。イベントは基本的に英語が中心で、「少し日本語を使ってみたい」という人向けに練習の場も用意しています。
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-q lang-en">Is there a membership fee?</div>
+            <div class="faq-q lang-ja">会費はありますか？</div>
+            <div class="faq-a lang-en">
+              Membership is usually free. Some events with food or special materials may ask for a small fee.
+            </div>
+            <div class="faq-a lang-ja">
+              通常の参加は無料です。フード付きのイベントなどでは、少額の参加費をお願いする場合があります。
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-q lang-en">Can I join in the middle of the quarter?</div>
+            <div class="faq-q lang-ja">学期の途中からでも参加できますか？</div>
+            <div class="faq-a lang-en">
+              Yes. You can join anytime—just come to an event or send us a message.
+            </div>
+            <div class="faq-a lang-ja">
+              はい。学期の途中からでも参加可能です。イベントに直接来ていただくか、SNSからメッセージを送ってください。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="tag">Contact</div>
+            <div class="section-title lang-en">Get in touch</div>
+            <div class="section-title lang-ja">お問い合わせ</div>
+          </div>
+          <p class="section-sub lang-en">
+            Questions, collaborations, or ideas for events? We’d love to hear from you.
+          </p>
+          <p class="section-sub lang-ja">
+            質問・コラボのご相談・イベントのアイデアなど、どんなことでもお気軽にご連絡ください。
+          </p>
+        </div>
+
+        <div class="contact-box">
+          <div>
+            <dl class="contact-list">
+              <dt>Email</dt>
+<dd>
+  <button type="button" class="copy-email" data-email="jsadeanza@gmail.com">
+    jsadeanza@gmail.com
+  </button>
+</dd>
+
+<dt>Instagram</dt>
+<dd>
+  <a class="instagram-link"
+     href="https://www.instagram.com/deanza.jsa"
+     target="_blank"
+     rel="noopener noreferrer">
+    @deanza.jsa
+  </a>
+</dd>
+
+              <dt>Weekly meeting</dt>
+              <dd>Thursdays · 3:00–4:00 PM · Building LSC</dd>
+            </dl>
+            <p class="contact-note lang-en">
+              Follow our Instagram and check your email for detailed updates on upcoming events.
+            </p>
+            <p class="contact-note lang-ja">
+              イベントの詳細は Instagram とメールでお知らせしますので、フォロー＆チェックしてください。
+            </p>
+          </div>
+
+          <div class="contact-aside">
+            <p class="lang-en">
+              <strong>For collaborations:</strong><br />
+              We’re happy to partner with other clubs, campuses, and community
+              organizations for cultural, language, or social events.
+            </p>
+            <p class="lang-ja">
+              <strong>コラボをご希望の方へ：</strong><br />
+              文化交流イベント・言語イベント・ソーシャルイベントなどで、他クラブや地域団体とのコラボも歓迎しています。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>De Anza College</span>
+    <div>Japanese Student Association (JSA)</div>
+    <div class="lang-en">This website is maintained by student members.</div>
+    <div class="lang-ja">このサイトは学生メンバーによって運営されています。</div>
+  </footer>
+
+  <!-- Person Detail Modal -->
+  <div class="person-modal-backdrop" id="person-modal">
+    <div class="person-modal">
+      <button class="person-modal-close" id="person-modal-close" type="button" aria-label="Close">×</button>
+      <div class="person-modal-main">
+        <div class="person-modal-photo-wrap">
+          <img id="modal-photo" src="" alt="" />
+        </div>
+        <div>
+          <h3 id="modal-name"></h3>
+          <div class="modal-role">
+            <span class="lang-en" id="modal-role-en"></span>
+            <span class="lang-ja" id="modal-role-ja"></span>
+          </div>
+
+          <div class="modal-meta-grid">
+            <div>
+              <div class="modal-meta-label">YEAR</div>
+              <div class="modal-meta-value" id="modal-year"></div>
+            </div>
+            <div>
+              <div class="modal-meta-label">MAJOR</div>
+              <div class="modal-meta-value" id="modal-major"></div>
+            </div>
+            <div>
+              <div class="modal-meta-label">FROM</div>
+              <div class="modal-meta-value" id="modal-from"></div>
+            </div>
+          </div>
+
+          <p class="lang-en" id="modal-comment-en"></p>
+          <p class="lang-ja" id="modal-comment-ja"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Event Detail Modal -->
+  <div class="event-modal-backdrop" id="event-modal">
+    <div class="event-modal">
+      <button class="event-modal-close" id="event-modal-close" type="button" aria-label="Close">×</button>
+      <div class="event-modal-title">
+        <span class="lang-en" id="event-title-en"></span>
+        <span class="lang-ja" id="event-title-ja"></span>
+      </div>
+      <div class="event-modal-date" id="event-date"></div>
+      <div class="event-modal-meta">
+        <span class="lang-en" id="event-location-en"></span>
+        <span class="lang-ja" id="event-location-ja"></span>
+      </div>
+      <div class="event-modal-meta" id="event-time"></div>
+
+      <div class="event-modal-body">
+        <p class="lang-en" id="event-detail-en"></p>
+        <p class="lang-ja" id="event-detail-ja"></p>
+      </div>
+
+      <div class="event-modal-actions">
+        <a href="#" target="_blank" rel="noopener noreferrer" class="event-modal-link" id="event-form-link">
+          <span class="lang-en">Open Google Form</span>
+          <span class="lang-ja">Googleフォームを開く</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 3D logo + scroll animation
+    const heroCard = document.getElementById("hero-card");
+    const heroTitle = document.getElementById("hero-main-title");
+    const heroCopy = document.getElementById("hero-copy");
+
+    let extraRotX = 0;
+    let extraRotY = 0;
+    let baseRotY = -20;
+    let baseTransY = 0;
+    let baseScale = 1.45;
+
+    function applyHeroTransform() {
+      if (!heroCard) return;
+      heroCard.style.transform =
+        `rotateX(${12 + extraRotX}deg) rotateY(${baseRotY + extraRotY}deg) translateY(${baseTransY}px) scale(${baseScale})`;
+    }
+
+    if (heroCard) {
+      applyHeroTransform();
+
+      window.addEventListener("scroll", () => {
+        const maxScroll = 500;
+        const y = window.scrollY;
+        const t = Math.min(Math.max(y / maxScroll, 0), 1);
+
+        baseRotY = -20 + t * 220;
+        baseTransY = t * 140;
+        baseScale = 1.45 - t * 0.55;
+        heroCard.style.opacity = 1 - t * 1.2;
+        if (heroCard.style.opacity < 0) heroCard.style.opacity = 0;
+
+        if (heroTitle) {
+          const titleT = Math.max((t - 0.1) / 0.45, 0);
+          const titleC = Math.min(titleT, 1);
+          heroTitle.style.opacity = titleC;
+          const ty = 12 - titleC * 12;
+          heroTitle.style.transform = `translateY(${ty}px)`;
+        }
+
+        if (heroCopy) {
+          const copyT = Math.max((t - 0.35) / 0.5, 0);
+          const copyC = Math.min(copyT, 1);
+          heroCopy.style.opacity = copyC;
+          const cty = 22 - copyC * 22;
+          heroCopy.style.transform = `translateY(${cty}px)`;
+        }
+
+        applyHeroTransform();
+      });
+
+      const hero3dArea = document.querySelector(".hero-3d");
+      if (hero3dArea) {
+        hero3dArea.addEventListener("mousemove", (e) => {
+          const rect = hero3dArea.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+
+          extraRotY = x * 18;
+          extraRotX = -y * 12;
+          applyHeroTransform();
+        });
+
+        hero3dArea.addEventListener("mouseleave", () => {
+          extraRotX = 0;
+          extraRotY = 0;
+          applyHeroTransform();
+        });
+      }
+    }
+
+    // Language toggle
+    const langToggle = document.getElementById("lang-toggle");
+    const htmlEl = document.documentElement;
+    const pillEn = document.getElementById("pill-en");
+    const pillJa = document.getElementById("pill-ja");
+
+    if (langToggle) {
+      langToggle.addEventListener("click", () => {
+        const current = htmlEl.dataset.lang || "en";
+        const next = current === "en" ? "ja" : "en";
+        htmlEl.dataset.lang = next;
+
+        if (next === "en") {
+          pillEn.classList.add("active");
+          pillJa.classList.remove("active");
+        } else {
+          pillJa.classList.add("active");
+          pillEn.classList.remove("active");
+        }
+      });
+    }
+
+    // Mobile nav toggle
+    const navToggle = document.getElementById("nav-toggle");
+    const navMenu = document.getElementById("nav-menu");
+
+    if (navToggle && navMenu) {
+      navToggle.addEventListener("click", () => {
+        navToggle.classList.toggle("active");
+        navMenu.classList.toggle("open");
+      });
+
+      navMenu.addEventListener("click", (e) => {
+        if (e.target.tagName === "A") {
+          navToggle.classList.remove("active");
+          navMenu.classList.remove("open");
+        }
+      });
+    }
+
+    // Person detail modal
+    const personModal = document.getElementById("person-modal");
+    const modalCloseBtn = document.getElementById("person-modal-close");
+    const modalPhoto = document.getElementById("modal-photo");
+    const modalName = document.getElementById("modal-name");
+    const modalRoleEn = document.getElementById("modal-role-en");
+    const modalRoleJa = document.getElementById("modal-role-ja");
+    const modalYear = document.getElementById("modal-year");
+    const modalMajor = document.getElementById("modal-major");
+    const modalFrom = document.getElementById("modal-from");
+    const modalCommentEn = document.getElementById("modal-comment-en");
+    const modalCommentJa = document.getElementById("modal-comment-ja");
+
+    function openPersonModal(data) {
+      modalName.textContent = data.name || "";
+      modalRoleEn.textContent = data.roleEn || "";
+      modalRoleJa.textContent = data.roleJa || "";
+      modalYear.textContent = data.year || "";
+      modalMajor.textContent = data.major || "";
+      modalFrom.textContent = data.from || "";
+      modalCommentEn.textContent = data.commentEn || "";
+      modalCommentJa.textContent = data.commentJa || "";
+
+      if (data.photo) {
+        modalPhoto.src = data.photo;
+        modalPhoto.alt = data.name || "";
+      } else {
+        modalPhoto.src = "";
+        modalPhoto.alt = "";
+      }
+
+      personModal.classList.add("open");
+    }
+
+    function closePersonModal() {
+      personModal.classList.remove("open");
+    }
+
+    if (personModal) {
+      document.querySelectorAll(".person-link").forEach((el) => {
+        el.addEventListener("click", () => {
+          const d = el.dataset;
+          openPersonModal({
+            name: d.name,
+            roleEn: d.roleEn,
+            roleJa: d.roleJa,
+            year: d.year,
+            major: d.major,
+            from: d.from,
+            commentEn: d.commentEn,
+            commentJa: d.commentJa,
+            photo: d.photo,
+          });
+        });
+      });
+
+      modalCloseBtn.addEventListener("click", closePersonModal);
+
+      personModal.addEventListener("click", (e) => {
+        if (e.target === personModal) {
+          closePersonModal();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closePersonModal();
+        }
+      });
+    }
+
+    // Event detail modal
+    const eventModal = document.getElementById("event-modal");
+    const eventModalClose = document.getElementById("event-modal-close");
+    const eventTitleEn = document.getElementById("event-title-en");
+    const eventTitleJa = document.getElementById("event-title-ja");
+    const eventDate = document.getElementById("event-date");
+    const eventLocationEn = document.getElementById("event-location-en");
+    const eventLocationJa = document.getElementById("event-location-ja");
+    const eventTime = document.getElementById("event-time");
+    const eventDetailEn = document.getElementById("event-detail-en");
+    const eventDetailJa = document.getElementById("event-detail-ja");
+    const eventFormLink = document.getElementById("event-form-link");
+
+    function openEventModal(data) {
+      eventTitleEn.textContent = data.titleEn || "";
+      eventTitleJa.textContent = data.titleJa || "";
+      eventDate.textContent = data.date || "";
+      eventLocationEn.textContent = data.locationEn || "";
+      eventLocationJa.textContent = data.locationJa || "";
+      eventTime.textContent = data.time ? `Time: ${data.time}` : "";
+      eventDetailEn.textContent = data.detailEn || "";
+      eventDetailJa.textContent = data.detailJa || "";
+
+      if (data.url) {
+        eventFormLink.href = data.url;
+        eventFormLink.style.display = "inline-flex";
+      } else {
+        eventFormLink.href = "#";
+        eventFormLink.style.display = "none";
+      }
+
+      eventModal.classList.add("open");
+    }
+
+    function closeEventModal() {
+      eventModal.classList.remove("open");
+    }
+
+    if (eventModal) {
+      document.querySelectorAll(".event-link").forEach((el) => {
+        el.addEventListener("click", () => {
+          const d = el.dataset;
+          openEventModal({
+            titleEn: d.titleEn,
+            titleJa: d.titleJa,
+            date: d.date,
+            time: d.time,
+            locationEn: d.locationEn,
+            locationJa: d.locationJa,
+            detailEn: d.detailEn,
+            detailJa: d.detailJa,
+            url: d.url,
+          });
+        });
+      });
+
+      eventModalClose.addEventListener("click", closeEventModal);
+
+      eventModal.addEventListener("click", (e) => {
+        if (e.target === eventModal) {
+          closeEventModal();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeEventModal();
+        }
+      });
+    }
+
+    // Calendar month tabs + 今日ハイライト
+    const calendarTabs = document.querySelectorAll(".calendar-tab");
+    const calendarMonths = document.querySelectorAll(".calendar-month");
+
+    function setActiveMonth(targetId) {
+      calendarMonths.forEach((m) => {
+        m.classList.toggle("calendar-month-active", m.id === targetId);
+      });
+      calendarTabs.forEach((t) => {
+        t.classList.toggle("calendar-tab-active", t.dataset.target === targetId);
+      });
+    }
+
+    if (calendarTabs.length) {
+      calendarTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          setActiveMonth(tab.dataset.target);
+        });
+      });
+    }
+
+    // 今日の年月日に応じて、該当する月タブ＆日付マスをハイライト
+    (function highlightToday() {
+      const today = new Date();
+      const y = today.getFullYear();
+      const m = today.getMonth() + 1; // 0-11 → 1-12
+      const d = today.getDate();
+
+      const monthEl = document.querySelector(
+        `.calendar-month[data-year="${y}"][data-month="${m}"]`
+      );
+
+      if (monthEl) {
+        const id = monthEl.id;
+        setActiveMonth(id);
+
+        const dayCell = monthEl.querySelector(`.calendar-day[data-day="${d}"]`);
+        if (dayCell) {
+          dayCell.classList.add("calendar-day-today");
+        }
+      } else {
+        // 今日が範囲外なら、既に active な月を使うだけ
+      }
+    })();
+    // --- Members list toggle (メンバー一覧の開閉) ---
+    const membersToggle = document.getElementById("members-toggle");
+    const membersPanel = document.getElementById("members-panel");
+    const membersLabelEn = document.getElementById("members-toggle-label-en");
+    const membersLabelJa = document.getElementById("members-toggle-label-ja");
+
+    if (membersToggle && membersPanel && membersLabelEn && membersLabelJa) {
+      let isOpen = false;
+
+      const updateLabels = () => {
+        if (isOpen) {
+          membersLabelEn.textContent = "Close member list";
+          membersLabelJa.textContent = "メンバー一覧を閉じる";
+        } else {
+          membersLabelEn.textContent = "View full member list";
+          membersLabelJa.textContent = "メンバー一覧はこちら";
+        }
+      };
+
+      updateLabels();
+
+      membersToggle.addEventListener("click", () => {
+        isOpen = !isOpen;
+        membersPanel.classList.toggle("open", isOpen);
+        membersToggle.classList.toggle("open", isOpen);
+        updateLabels();
+      });
+    }
+
+    // --- Email copy (メールアドレスをタップでコピー) ---
+    const emailButtons = document.querySelectorAll(".copy-email");
+
+    if (emailButtons.length) {
+      emailButtons.forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const email = btn.dataset.email || btn.textContent.trim();
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(email);
+            }
+            btn.classList.add("copied");
+            const original = email;
+            btn.textContent = original + "  (copied!)";
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.textContent = original;
+            }, 1800);
+          } catch (e) {
+            alert("Copied: " + email);
+          }
+        });
+      });
+    }
+  </script>
+</body>
+</html>
